@@ -1,37 +1,27 @@
 <?php
-include('config.php');
+session_start();
+$error = '';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-
-    $sql = "SELECT id, password FROM users WHERE username = ?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $username);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require __DIR__ . '/config.php';
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+    $stmt = $conn->prepare('SELECT id, password FROM users WHERE username = ?');
+    $stmt->bind_param('s', $username);
     $stmt->execute();
-    $stmt->store_result();
-    
-    if ($stmt->num_rows > 0) {
-        $stmt->bind_result($id, $hashed_password);
-        $stmt->fetch();
-        
-        if (password_verify($password, $hashed_password)) {
-            session_start();
-            $_SESSION['user_id'] = $id;
-            echo "<script>alert('Login successful! Redirecting to ViewWeb...'); window.location.href='ViewWeb.php';</script>";
-        }
-        else {
-            echo "<script> alert('Incorrect Password.')</script>";
-        }
+    $stmt->bind_result($id, $hashedPassword);
 
-    } else {
-        echo "<script> alert('No user found with that Username.')</script>";
+    if ($stmt->fetch() && password_verify($password, $hashedPassword)) {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $id;
+        header('Location: ViewWeb.php', true, 303);
+        exit;
     }
 
+    $error = 'Username or password is incorrect.';
     $stmt->close();
+    $conn->close();
 }
-
-$conn->close();
 ?>
 
 
@@ -367,6 +357,7 @@ $conn->close();
 <div class="form-container" id="main">
 	<p class="title">Login</p>
 	<form class="form" method="post">
+          <?php if ($error): ?><p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 		<div class="input-group">
 			<label for="username">Username</label>
 			<input type="text" name="username" id="username" placeholder="" required>
