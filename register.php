@@ -1,25 +1,34 @@
 <?php
-include('config.php');
+$error = '';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = $_POST['username'];
-    $email = $_POST['email'];
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
 
-    $sql = "INSERT INTO users (username, email, password) VALUES (?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("sss", $username, $email, $password);
-
-    if ($stmt->execute()) {
-        echo "<script> alert('Registration successful!')</script>";
+    if ($username === '' || strlen($username) > 80 ||
+        !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 ||
+        strlen($password) < 8 || strlen($password) > 72) {
+        $error = 'Use a valid email, a username up to 80 bytes, and a password of 8 to 72 bytes.';
     } else {
-        echo "Error:" . $stmt->error;
+        require __DIR__ . '/config.php';
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, ?)');
+        $stmt->bind_param('sss', $username, $email, $hashedPassword);
+        try {
+            $stmt->execute();
+            header('Location: login.php', true, 303);
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            if ((int) $e->getCode() !== 1062) {
+                throw $e;
+            }
+            $error = 'That username or email is already registered.';
+        }
+        $stmt->close();
+        $conn->close();
     }
-
-    $stmt->close();
 }
-
-$conn->close();
 ?>
 
 
@@ -344,6 +353,7 @@ $conn->close();
 <div class="form-container" id="main">
 	<p class="title">Register</p>
 	<form class="form" method="post">
+          <?php if ($error): ?><p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 		<div class="input-group">
 			<label for="username">Name</label>
 			<input type="text" name="username" id="name" placeholder="" required>
@@ -382,7 +392,7 @@ $conn->close();
 		</button>
 	</div>
 	<p class="signup">Already have an account?
-		<a rel="noopener noreferrer" href="Login.php" class="">Login</a>
+		<a rel="noopener noreferrer" href="login.php" class="">Login</a>
 	</p>
 </div>
 
