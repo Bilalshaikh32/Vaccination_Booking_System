@@ -1,45 +1,57 @@
 <?php
 session_start();
-
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header('Location: login.php');
     exit;
 }
 
-include('config.php');
-
-// Fetch user information
-$user_id = $_SESSION['user_id'];
-$sql = "SELECT username FROM users WHERE id = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("i", $user_id);
+require __DIR__ . '/config.php';
+$userId = (int) $_SESSION['user_id'];
+$stmt = $conn->prepare('SELECT username FROM users WHERE id = ?');
+$stmt->bind_param('i', $userId);
 $stmt->execute();
 $stmt->bind_result($username);
-$stmt->fetch();
+$accountExists = $stmt->fetch();
 $stmt->close();
-
-// Handle booking form submission
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $first_name = $_POST['first_name'];
-    $last_name = $_POST['last_name'];
-    $phone_no = $_POST['phone_no'];
-    $booking_date = $_POST['booking_date'];
-    $booking_time = $_POST['booking_time'];
-    $resource = $_POST['resource'];
-
-    $sql = "INSERT INTO bookings (user_id, first_name, last_name, phone_no, booking_date, booking_time, resource) VALUES (?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("issssss", $user_id, $first_name, $last_name, $phone_no, $booking_date, $booking_time, $resource);
-
-    if ($stmt->execute()) {
-        echo "<script> alert('Booking successful!')</script>";
-    } else {
-        echo "<p>Error: " . $stmt->error . "</p>";
-    }
-
-    $stmt->close();
+if (!$accountExists) {
+    unset($_SESSION['user_id']);
+    header('Location: login.php');
+    exit;
 }
 
+$_SESSION['booking_token'] ??= bin2hex(random_bytes(32));
+$success = $_SESSION['booking_success'] ?? false;
+unset($_SESSION['booking_success']);
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $field = static fn(string $key): string =>
+        is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
+    $first = $field('first_name');
+    $last = $field('last_name');
+    $phone = $field('phone_no');
+    $date = $field('booking_date');
+    $time = $field('booking_time');
+    $resource = $field('resource');
+    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    if (!hash_equals($_SESSION['booking_token'], $field('booking_token'))) {
+        http_response_code(400);
+        $error = 'Please reload the form before booking.';
+    } elseif ($first === '' || strlen($first) > 100 || $last === '' || strlen($last) > 100 ||
+        !preg_match('/^[+()0-9 .-]{3,32}$/D', $phone) || !preg_match('/[0-9]/', $phone) ||
+        !$parsed || $parsed->format('Y-m-d') !== $date ||
+        !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $time) ||
+        $resource === '' || strlen($resource) > 120) {
+        $error = 'Enter a name, phone number, valid date and time, and a resource.';
+    } else {
+        $stmt = $conn->prepare('INSERT INTO bookings (user_id, first_name, last_name, phone_no, booking_date, booking_time, resource) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $stmt->bind_param('issssss', $userId, $first, $last, $phone, $date, $time, $resource);
+        $stmt->execute();
+        $stmt->close();
+        $_SESSION['booking_success'] = true;
+        header('Location: book.php', true, 303);
+        exit;
+    }
+}
 ?>
 
 
@@ -244,7 +256,7 @@ button:hover {
         <div class="container">
             <nav class="navbar navbar-expand-lg navbar-light ">
                 <div class="container-fluid">
-                    <a class="navbar-brand" href="Home.html" style="color:white;"><?php echo "Welcome" . " " . $username ?></a>
+                    <a class="navbar-brand" href="Home.html" style="color:white;">Welcome <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?></a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                         data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -281,29 +293,32 @@ button:hover {
         <p>Done Your Booking</p>
         
         <form method="post">
+            <?php if ($success): ?><p role="status">Demo booking saved.</p><?php endif; ?>
+            <?php if ($error): ?><p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+            <input type="hidden" name="booking_token" value="<?= htmlspecialchars($_SESSION['booking_token'], ENT_QUOTES, 'UTF-8') ?>">
             <div class="input-group">
                 <label for="first-name">First Name</label>
-                <input type="text" id="first-name" placeholder="First Name" name="first_name">
+                <input type="text" id="first-name" placeholder="First Name" name="first_name" required>
             </div>
             <div class="input-group">
                 <label for="last-name">Last Name</label>
-                <input type="text" id="last-name" placeholder="Last Name" name="last_name">
+                <input type="text" id="last-name" placeholder="Last Name" name="last_name" required>
             </div>
             <div class="input-group">
                 <label for="phone">Phone</label>
-                <input type="text" id="phone" placeholder="Phone" name="phone_no">
+                <input type="text" id="phone" placeholder="Phone" name="phone_no" required>
             </div>
             <div class="input-group">
-                <label for="email">Date</label>
-                <input type="date" id="email" placeholder="Date" name="booking_date">
+                <label for="booking-date">Date</label>
+                <input type="date" id="booking-date" name="booking_date" required>
             </div>
             <div class="input-group">
-                <label for="email">Time</label>
-                <input type="time" id="email" placeholder="Date" name="booking_time">
+                <label for="booking-time">Time</label>
+                <input type="time" id="booking-time" name="booking_time" required>
             </div>
             <div class="input-group">
-                <label for="phone">Massage</label>
-                <input type="text" id="phone" placeholder="Massage" name="resource">
+                <label for="resource">Demo resource</label>
+                <input type="text" id="resource" placeholder="Demo resource" name="resource" required>
             </div>
             
             <!-- <button type="submit" value="Book Now">Sign Up</button> -->
