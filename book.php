@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <a class="back-link" href="/ViewWeb.php">← Back to dashboard</a>
     <div class="section-heading"><p class="label">REQUEST WORKSPACE</p><h1>New appointment request</h1><p>Enter fictional contact information and a preferred date and time.</p></div>
     <div class="booking-grid">
-        <section class="panel booking-panel" aria-labelledby="details-title">
+        <section class="booking-panel" aria-labelledby="details-title">
             <?php if ($success): ?>
                 <div class="confirmation" role="status">
                     <span class="tile-icon"><?= demo_icon('check') ?></span>
@@ -75,25 +75,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php if ($error !== ''): ?><p class="form-message error" role="alert"><?= demo_escape($error) ?></p><?php endif; ?>
                 <form class="stack" method="post" action="/book.php">
                     <input type="hidden" name="booking_token" value="<?= demo_escape($_SESSION['booking_token']) ?>">
-                    <div class="field-grid">
-                        <label>First name<input name="first_name" maxlength="100" required value="<?= demo_escape($first) ?>" placeholder="Casey"></label>
-                        <label>Last name<input name="last_name" maxlength="100" required value="<?= demo_escape($last) ?>" placeholder="Sample"></label>
-                    </div>
-                    <label>Contact number<input type="tel" name="phone_no" maxlength="32" required value="<?= demo_escape($phone) ?>" placeholder="202-555-0100"></label>
-                    <div class="field-grid">
-                        <label>Preferred date<input type="date" name="booking_date" required value="<?= demo_escape($date) ?>"></label>
-                        <label>Preferred time<input type="time" name="booking_time" required value="<?= demo_escape($time) ?>"></label>
-                    </div>
-                    <label>Demo location<input name="resource" required maxlength="120" value="<?= demo_escape($resource) ?>" placeholder="e.g. Demo Clinic A"></label>
+                    <fieldset class="booking-fields">
+                        <legend><span>01</span> Contact details</legend>
+                        <div class="field-grid">
+                            <label>First name<input name="first_name" maxlength="100" required value="<?= demo_escape($first) ?>" placeholder="Casey"></label>
+                            <label>Last name<input name="last_name" maxlength="100" required value="<?= demo_escape($last) ?>" placeholder="Sample"></label>
+                        </div>
+                        <label>Contact number<input type="tel" name="phone_no" maxlength="32" required value="<?= demo_escape($phone) ?>" placeholder="202-555-0100"></label>
+                    </fieldset>
+                    <fieldset class="booking-fields">
+                        <legend><span>02</span> Appointment preferences</legend>
+                        <div class="field-grid">
+                            <label>Preferred date<input type="date" name="booking_date" required value="<?= demo_escape($date) ?>"></label>
+                            <label>Preferred time<input type="time" name="booking_time" required value="<?= demo_escape($time) ?>"></label>
+                        </div>
+                        <label>Demo location<input name="resource" required maxlength="120" value="<?= demo_escape($resource) ?>" placeholder="e.g. Demo Clinic A"></label>
+                    </fieldset>
                     <button class="button primary" type="submit">Save demo request <?= demo_icon('arrow') ?></button>
                 </form>
             <?php endif; ?>
         </section>
         <aside class="stack book-help">
-            <div class="panel helper-card">
-                <span class="tile-icon"><?= demo_icon('clip') ?></span>
+            <div class="helper-card">
+                <p class="label">THE REQUEST JOURNEY</p>
                 <h2>What happens next?</h2>
-                <p>This demo saves your request to the dashboard. It does not check availability, hold a time slot, or contact a clinic.</p>
+                <ol class="auth-steps">
+                    <li><strong>Enter fictional details</strong><small>Add a contact and preferred slot.</small></li>
+                    <li><strong>Save your request</strong><small>Look for the on-screen confirmation.</small></li>
+                    <li><strong>Open the dashboard</strong><small>Your request appears in the history.</small></li>
+                </ol>
+                <p>A request does not hold a time slot or contact a clinic.</p>
             </div>
             <?php demo_notice(); ?>
         </aside>

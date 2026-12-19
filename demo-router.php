@@ -6,7 +6,7 @@ if ($path === '/') {
     return true;
 }
 $pages = ['/register.php', '/login.php', '/ViewWeb.php', '/book.php', '/logout.php'];
-if (in_array($path, $pages, true) || $path === '/assets/workspace.css' ||
+if (in_array($path, $pages, true) || in_array($path, ['/assets/workspace.css', '/assets/booking-desk.webp', '/assets/appointment-mark.svg'], true) ||
     (is_string($path) && preg_match('~^/images/[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$~iD', $path))) {
     return false;
 }

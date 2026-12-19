@@ -40,13 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <?php demo_header('Sign in', 'login'); ?>
-<main id="main" class="shell auth-layout">
-    <section class="hero auth-hero">
-        <p class="eyebrow"><span></span> THE BOOKING WORKSPACE</p>
+<main id="main" class="shell auth-layout login-layout">
+    <div class="auth-intro">
+        <p class="eyebrow"><span>02</span> &nbsp; APPOINTMENT DESK</p>
         <h1>Back to your requests.</h1>
-        <p class="hero-copy">Sign in to see the demo appointments you requested and save a new one.</p>
-        <div class="hero-aside"><?= demo_icon('clip') ?><div><strong>Your saved requests stay together</strong><small>Only requests tied to your demo account appear in your dashboard.</small></div></div>
-    </section>
+        <p class="hero-copy">Sign in to see your saved demo appointments or start another request.</p>
+        <div class="inline-note"><?= demo_icon('clip') ?><p><strong>One account, one request history.</strong> The dashboard shows only the sample requests linked to your account.</p></div>
+    </div>
     <section class="panel auth-panel" aria-labelledby="login-title">
         <p class="label">WELCOME BACK</p>
         <h2 id="login-title">Sign in</h2>

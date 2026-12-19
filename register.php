@@ -42,17 +42,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <?php demo_header('Create an account', 'register'); ?>
-<main id="main" class="shell auth-layout">
-    <section class="hero auth-hero">
-        <p class="eyebrow"><span></span> THE BOOKING WORKSPACE</p>
-        <h1>Appointment requests, made simple.</h1>
-        <p class="hero-copy">Create a demo account, enter a preferred date and location, and track the requests you save.</p>
-        <ol class="hero-steps">
-            <li><span>01</span><div><strong>Create an account</strong><small>Use a fictional username and email.</small></div></li>
-            <li><span>02</span><div><strong>Save a sample request</strong><small>Choose a practice date, time, and location.</small></div></li>
-            <li><span>03</span><div><strong>Check your dashboard</strong><small>See the requests you have saved.</small></div></li>
-        </ol>
-    </section>
+<main id="main" class="shell auth-layout register-layout">
+    <div class="auth-intro">
+        <p class="eyebrow"><span>01</span> &nbsp; APPOINTMENT DESK</p>
+        <h1>Plan a sample<br class="desktop-break"> appointment.</h1>
+        <p class="hero-copy">Practice choosing a date, time and location. Use fictional details and track the requests you save.</p>
+    </div>
     <section class="panel auth-panel" aria-labelledby="register-title">
         <p class="label">GET STARTED</p>
         <h2 id="register-title">Create a demo account</h2>
@@ -67,5 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
         <?php demo_notice(); ?>
     </section>
+    <figure class="editorial-photo">
+        <img src="/assets/booking-desk.webp" width="1000" height="666" fetchpriority="high" alt="A hand writing on paper at a wooden table">
+        <figcaption><span>Illustrative photograph</span><a rel="noopener noreferrer" href="https://www.pexels.com/photo/person-writing-on-white-paper-4865537/">cottonbro studio / Pexels</a></figcaption>
+    </figure>
+    <ol class="auth-steps" aria-label="Demo journey">
+        <li><strong>Create an account</strong><small>Use a fictional username and email.</small></li>
+        <li><strong>Save a sample request</strong><small>Choose a practice date, time and location.</small></li>
+        <li><strong>Check your dashboard</strong><small>See only the requests you saved.</small></li>
+    </ol>
 </main>
 <?php demo_footer(); ?>
