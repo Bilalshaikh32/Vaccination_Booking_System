@@ -36,6 +36,8 @@ function demo_icon(string $name): string
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
         'clip' => '<path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8m-8 4h5"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'moon' => '<path d="M13.6 3.4A8.8 8.8 0 1 0 20.6 14 7.2 7.2 0 0 1 13.6 3.4Z"/>',
+        'sun' => '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"/>',
         'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'check' => '<path d="m5 12 4 4 10-10"/>',
     ];
@@ -54,6 +56,7 @@ function demo_header(string $title, string $current): void
     <meta name="robots" content="noindex, nofollow">
     <title><?= demo_escape($title) ?> | Vaccination Booking</title>
     <link rel="icon" type="image/svg+xml" href="/assets/appointment-mark.svg">
+    <script src="/assets/workspace-theme.js"></script>
     <link rel="stylesheet" href="/assets/workspace.css">
 </head>
 <body>
@@ -64,17 +67,24 @@ function demo_header(string $title, string $current): void
             <span class="brand-icon"><?= demo_icon('appointment') ?></span>
             <span><strong>Vaccination Booking</strong><small>Academic appointment desk</small></span>
         </a>
-        <nav class="menu" aria-label="Main navigation">
-            <?php if ($signedIn): ?>
-                <a href="/ViewWeb.php"<?= $current === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
-                <a href="/book.php"<?= $current === 'book' ? ' aria-current="page"' : '' ?>>New request</a>
-                <form method="post" action="/logout.php"><input type="hidden" name="demo_token" value="<?= demo_escape(demo_token()) ?>"><button type="submit">Sign out</button></form>
-            <?php elseif ($current === 'register'): ?>
-                <a class="menu-cta" href="/login.php">Sign in <?= demo_icon('arrow') ?></a>
-            <?php else: ?>
-                <a class="menu-cta" href="/register.php">Create account <?= demo_icon('arrow') ?></a>
-            <?php endif; ?>
-        </nav>
+        <div class="nav-controls">
+            <nav class="menu" aria-label="Main navigation">
+                <?php if ($signedIn): ?>
+                    <a href="/ViewWeb.php"<?= $current === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
+                    <a href="/book.php"<?= $current === 'book' ? ' aria-current="page"' : '' ?>>New request</a>
+                    <form method="post" action="/logout.php"><input type="hidden" name="demo_token" value="<?= demo_escape(demo_token()) ?>"><button type="submit">Sign out</button></form>
+                <?php elseif ($current === 'register'): ?>
+                    <a class="menu-cta" href="/login.php">Sign in <?= demo_icon('arrow') ?></a>
+                <?php else: ?>
+                    <a class="menu-cta" href="/register.php">Create account <?= demo_icon('arrow') ?></a>
+                <?php endif; ?>
+            </nav>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" hidden>
+                <span data-theme-icon="dark" aria-hidden="true"><?= demo_icon('moon') ?></span>
+                <span data-theme-icon="light" aria-hidden="true"><?= demo_icon('sun') ?></span>
+                Dark mode
+            </button>
+        </div>
     </div>
 </header>
 <?php
