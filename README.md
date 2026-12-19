@@ -64,3 +64,5 @@ The local demo UI does not require a CDN or frontend build. The demo is not prod
 - Form questions and confirmation use ideas from the [GOV.UK Design System question-page pattern](https://design-system.service.gov.uk/patterns/question-pages/). The interface does not claim government or clinic affiliation or reuse that site's branding.
 - The decorative writing-desk image is [“Person Writing on White Paper” by cottonbro studio](https://www.pexels.com/photo/person-writing-on-white-paper-4865537/), used under the [Pexels License](https://www.pexels.com/license/). The photo is resized and compressed as a locally served WebP. It does not show a patient, clinic, or real appointment.
 - The calendar mark is original to this demo. Entry and confirmation motion is suppressed by the system's reduced-motion preference.
+
+The header’s **Dark mode** button switches between the default light theme and solid plum dark mode. The preference is stored only in the current browser and is not linked to a demo account. Neither palette uses gradients.
