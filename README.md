@@ -1,15 +1,15 @@
 # Vaccination Booking System
 
-A local academic prototype for registration, sign-in and saving sample appointment requests. It uses server-rendered **PHP** with **MySQL or MariaDB** (MySQLi), HTML/CSS and Bootstrap. It does not use Laravel or connect to any clinic. **Use fictional data only.**
+A local academic prototype for registration, sign-in and saving sample appointment requests. It uses server-rendered **PHP** with **MySQL or MariaDB** (MySQLi), HTML and local CSS. It does not use Laravel or connect to any clinic. **Use fictional data only.**
 
 ## What the demo covers
 
 - Register an account, sign in and sign out.
-- Open the authenticated dashboard and booking form.
+- Open the authenticated dashboard and booking form, and view your 10 latest saved demo requests.
 - Store a booking linked to the signed-in account, with a sample name, phone, date, time and free-text resource.
 - See confirmation after a successful submission. Refreshing the confirmation page does not resubmit the form.
 
-Saving a request does not reserve actual inventory. This project does not model dose eligibility, enforce slot availability, process payments, or send reminders. Some original dashboard content is illustrative, not implemented functionality. The older admin experiments are excluded from the local demo router.
+Saving a request does not reserve actual inventory. This project does not model dose eligibility, enforce slot availability, process payments, or send reminders. The older admin experiments are excluded from the local demo router.
 
 ## Run locally
 
@@ -57,4 +57,4 @@ The schema intentionally ships without seeded accounts or bookings. Register `de
 - [ ] Refresh the success page. Check the local `bookings` table to verify that only one request was saved.
 - [ ] Sign out and revisit the dashboard/booking page. They should redirect to sign-in.
 
-The UI can load Bootstrap and other assets from public CDNs. The demo is not production-ready, audited, or suitable for storing personal or medical information.
+The local demo UI does not require a CDN or frontend build. The demo is not production-ready, audited, or suitable for storing personal or medical information.
