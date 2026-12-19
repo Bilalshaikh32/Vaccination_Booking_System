@@ -1,0 +1,96 @@
+<?php
+
+function demo_session_start(): void
+{
+    session_start([
+        'use_strict_mode' => 1,
+        'cookie_httponly' => true,
+        'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'cookie_samesite' => 'Lax',
+        'cache_limiter' => 'nocache',
+    ]);
+}
+
+function demo_token(): string
+{
+    return $_SESSION['demo_token'] ??= bin2hex(random_bytes(32));
+}
+
+function demo_input(string $field, bool $trim = true): string
+{
+    $value = $_POST[$field] ?? '';
+    return is_string($value) ? ($trim ? trim($value) : $value) : '';
+}
+
+function demo_escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function demo_icon(string $name): string
+{
+    $paths = [
+        'vial' => '<path d="M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8"/>',
+        'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18m-13 5h2m4 0h2"/>',
+        'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+        'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+        'clip' => '<path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 12h8m-8 4h5"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'check' => '<path d="m5 12 4 4 10-10"/>',
+    ];
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+function demo_header(string $title, string $current): void
+{
+    $signedIn = isset($_SESSION['user_id']);
+    ?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title><?= demo_escape($title) ?> | Vaccination Booking</title>
+    <link rel="stylesheet" href="/assets/workspace.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+    <div class="shell navbar">
+        <a class="brand" href="<?= $signedIn ? '/ViewWeb.php' : '/register.php' ?>">
+            <span class="brand-icon"><?= demo_icon('vial') ?></span>
+            <span><strong>Vaccination Booking</strong><small>Student prototype</small></span>
+        </a>
+        <nav class="menu" aria-label="Main navigation">
+            <?php if ($signedIn): ?>
+                <a href="/ViewWeb.php"<?= $current === 'dashboard' ? ' aria-current="page"' : '' ?>>Dashboard</a>
+                <a href="/book.php"<?= $current === 'book' ? ' aria-current="page"' : '' ?>>New request</a>
+                <form method="post" action="/logout.php"><input type="hidden" name="demo_token" value="<?= demo_escape(demo_token()) ?>"><button type="submit">Sign out</button></form>
+            <?php elseif ($current === 'register'): ?>
+                <a class="menu-cta" href="/login.php">Sign in <?= demo_icon('arrow') ?></a>
+            <?php else: ?>
+                <a class="menu-cta" href="/register.php">Create account <?= demo_icon('arrow') ?></a>
+            <?php endif; ?>
+        </nav>
+    </div>
+</header>
+<?php
+}
+
+function demo_notice(): void
+{
+    ?>
+    <aside class="notice"><?= demo_icon('info') ?><p><strong>Demo only.</strong> Use fictional information. A saved request does not reserve a real appointment or vaccine.</p></aside>
+    <?php
+}
+
+function demo_footer(): void
+{
+    ?>
+<footer class="site-footer"><div class="shell footer-inner"><span>Vaccination Booking <span class="dot">·</span> Academic project</span><span>No clinic connection <span class="dot">·</span> Fictional data only</span></div></footer>
+</body>
+</html>
+<?php
+}

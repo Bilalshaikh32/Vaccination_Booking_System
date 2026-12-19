@@ -1,12 +1,12 @@
 <?php
-// Route only the student demo and its local images.
+// Route only the student demo and its local static assets.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if ($path === '/') {
     header('Location: /register.php', true, 302);
     return true;
 }
 $pages = ['/register.php', '/login.php', '/ViewWeb.php', '/book.php', '/logout.php'];
-if (in_array($path, $pages, true) ||
+if (in_array($path, $pages, true) || $path === '/assets/workspace.css' ||
     (is_string($path) && preg_match('~^/images/[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$~iD', $path))) {
     return false;
 }
