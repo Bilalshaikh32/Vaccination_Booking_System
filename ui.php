@@ -30,7 +30,7 @@ function demo_escape(string $value): string
 function demo_icon(string $name): string
 {
     $paths = [
-        'vial' => '<path d="M9 3h6m-5 0v7l-4 7a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-7V3M8 15h8"/>',
+        'appointment' => '<path d="M5 7.5H19A1.5 1.5 0 0 1 20.5 9v10A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V9A1.5 1.5 0 0 1 5 7.5ZM8 4v7m8-7v7M10 15.5h4m-2-2v4"/>',
         'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18m-13 5h2m4 0h2"/>',
         'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
@@ -53,6 +53,7 @@ function demo_header(string $title, string $current): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= demo_escape($title) ?> | Vaccination Booking</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/appointment-mark.svg">
     <link rel="stylesheet" href="/assets/workspace.css">
 </head>
 <body>
@@ -60,8 +61,8 @@ function demo_header(string $title, string $current): void
 <header class="topbar">
     <div class="shell navbar">
         <a class="brand" href="<?= $signedIn ? '/ViewWeb.php' : '/register.php' ?>">
-            <span class="brand-icon"><?= demo_icon('vial') ?></span>
-            <span><strong>Vaccination Booking</strong><small>Student prototype</small></span>
+            <span class="brand-icon"><?= demo_icon('appointment') ?></span>
+            <span><strong>Vaccination Booking</strong><small>Academic appointment desk</small></span>
         </a>
         <nav class="menu" aria-label="Main navigation">
             <?php if ($signedIn): ?>
@@ -89,7 +90,7 @@ function demo_notice(): void
 function demo_footer(): void
 {
     ?>
-<footer class="site-footer"><div class="shell footer-inner"><span>Vaccination Booking <span class="dot">·</span> Academic project</span><span>No clinic connection <span class="dot">·</span> Fictional data only</span></div></footer>
+<footer class="site-footer"><div class="shell footer-inner"><span>Vaccination Booking <span class="dot">/</span> Academic project</span><span>No clinic connection <span class="dot">/</span> Fictional data only</span></div></footer>
 </body>
 </html>
 <?php
